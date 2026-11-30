@@ -39,7 +39,7 @@ $('#hk').textContent=P.kicker||'다인에듀 HR 프로그램';
 $('#hn').innerHTML=`${esc(P.name)}<br><span style="font-size:.6em;font-weight:700;opacity:.92">${esc(P.ko)}</span>`;
 $('#hp').innerHTML=P.intro||'';
 $('#mylink').textContent='📒 '+(P.myName||'나의 실천 노트');
-$("#hv").style.maxWidth="300px"; $("#hv").innerHTML=`<div class="logo-big" style="text-align:center">${P.logo||'🎯'}</div><div style="text-align:center;font-weight:800;margin-top:8px;opacity:.9">${esc(P.slogan||'')}</div>`;
+$("#hv").style.maxWidth="240px"; $("#hv").innerHTML=`<div class="logo-big" style="text-align:center">${P.logo||'🎯'}</div><div style="text-align:center;font-weight:800;margin-top:8px;opacity:.9">${esc(P.slogan||'')}</div>`;
 $('#pr').innerHTML=(P.principles||[]).map((x,i)=>`<div><div class="kicker">PRINCIPLE ${i+1}</div><h3>${x.i||''} ${esc(x.h)}</h3><p class="small muted">${esc(x.x)}</p></div>`).join('');
 const nS=CHAPTERS.reduce((a,c)=>a+c.sections.length,0), nL=CHAPTERS.reduce((a,c)=>a+c.sections.reduce((b,s)=>b+s.blocks.filter(x=>x.t==='live').length,0),0), nT=CHAPTERS.reduce((a,c)=>a+c.sections.reduce((b,s)=>b+s.blocks.filter(x=>x.t==='tool').length,0),0);
 $('#cinfo').textContent=`${CHAPTERS.length}개 챕터 · ${nS}개 세션 · 실시간 활동 ${nL}개 · 개인 실습 도구 ${nT}개${P.hours?` · 권장 ${P.hours}`:''}`;
