@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>나의 관계 노트 · PEOPLE CRAFT</title>
+<meta name="description" content="카네기 인간관계론 30원칙 — 기본기·호감·설득·리더십을 챕터별 실시간 인터랙티브 실습으로 익히는 HR 프로그램">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<!-- dain-theme --><link rel="stylesheet" href="https://yalli2.github.io/request_for_quotation/theme/dain-theme.css"><link rel="stylesheet" href="https://yalli2.github.io/request_for_quotation/theme/kits/hr.css"></head><body>
+<script src="js/program.js"></script><script src="js/core.js"></script><script src="js/tools.js"></script>
+<section class="chhead" style="--emo:var(--deep)"><div class="wrap"><div class="kicker">MY PRACTICE NOTE</div><h1 id="mt"></h1><p class="small" style="opacity:.85;max-width:760px;margin:0">과정에서 작성한 모든 자기진단·워크시트·트래커가 이 한 페이지에 모입니다. 여기서 바로 수정해도 챕터 페이지와 같이 저장됩니다. 기록은 이 브라우저에만 저장되며, 아래 버튼으로 백업·복원할 수 있습니다.</p></div></section>
+<div class="wrap">
+  <div class="card" style="margin-top:18px"><div class="grid2" style="align-items:center">
+    <div><div class="kicker">PROGRESS</div><div class="row"><span class="bigstat" id="pct">0%</span><span class="muted" id="pinfo"></span></div><div class="gauge" style="margin-top:8px"><span id="pg"></span></div>
+      <div class="toc-mini" id="toc" style="margin-top:12px"></div></div>
+    <div style="height:220px"><canvas id="pc"></canvas></div></div>
+    <div class="row" style="margin-top:12px"><button class="btn sm" id="exp">⬇ 기록 내보내기(JSON)</button><label class="btn ghost sm" style="cursor:pointer">⬆ 가져오기<input type="file" id="imp" accept=".json" hidden></label><button class="btn ghost sm" onclick="print()">🖨 인쇄 / PDF</button></div>
+  </div>
+  <div id="all"></div>
+  <div class="cert" id="cert" style="margin:30px 0"></div>
+</div>
+<script>
+const {$,$$,esc,store,chart,barOpts,topbar,initRoomFromURL,footer,chLabel,P,toast}=SK;
+topbar('my'); initRoomFromURL();
+$('#mt').textContent='📒 '+(P.myName||'나의 실천 노트');
+const tools=[]; CHAPTERS.forEach((c,i)=>c.sections.forEach((s,j)=>s.blocks.forEach(b=>{ if(b.t==='tool') tools.push({c,i,j,s,b}); })));
+const has=b=>{ const v=store.get('tool_'+b.id,null); if(!v) return false; return Object.keys(v).some(k=>k!=='_t'&&(Array.isArray(v[k])?v[k].length:v[k]!==''&&v[k]!=null&&v[k]!==false)); };
+function prog(){ const per=CHAPTERS.map((c,i)=>{ const t=tools.filter(x=>x.i===i); return [t.length,t.filter(x=>has(x.b)).length]; });
+  const tot=tools.length, ok=tools.filter(x=>has(x.b)).length, pct=tot?Math.round(ok/tot*100):0;
+  $('#pct').textContent=pct+'%'; $('#pg').style.width=pct+'%'; $('#pinfo').textContent=`개인 실습 ${ok} / ${tot}개 완료`;
+  $('#toc').innerHTML=CHAPTERS.map((c,i)=>`<a href="#ch${i}" class="${per[i][0]&&per[i][1]===per[i][0]?'done':''}">${esc(chLabel(c))} ${per[i][1]}/${per[i][0]}</a>`).join('');
+  chart($('#pc'),{type:'bar',data:{labels:CHAPTERS.map(c=>chLabel(c)),datasets:[{label:'완료',data:per.map(x=>x[1]),backgroundColor:CHAPTERS.map(c=>c.color),borderRadius:4},{label:'남음',data:per.map(x=>x[0]-x[1]),backgroundColor:'#e4e2da',borderRadius:4}]},options:Object.assign(barOpts({legend:true}),{scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,ticks:{precision:0}}}})});
+  return pct; }
+const all=$('#all');
+CHAPTERS.forEach((c,i)=>{ const t=tools.filter(x=>x.i===i); if(!t.length) return;
+  const sec=document.createElement('section'); sec.id='ch'+i; sec.style.setProperty('--emo',c.color);
+  sec.innerHTML=`<h2 style="margin-top:30px">${c.face||''} ${esc(chLabel(c))} · ${esc(c.title)}</h2>`; all.appendChild(sec);
+  t.forEach(x=>{ const d=document.createElement('div'); sec.appendChild(d); const tag=document.createElement('div'); tag.className='tiny muted'; tag.innerHTML=`<a href="lesson.html?ch=${i}&s=${x.j}">세션 ${x.j+1} · ${esc(x.s.title)} ↗</a>`; sec.insertBefore(tag,d); if(window.TOOLS[x.b.tool]) window.TOOLS[x.b.tool](d,x.b); });
+});
+document.addEventListener('input',()=>setTimeout(cert,50)); document.addEventListener('click',()=>setTimeout(cert,80));
+function cert(){ const pct=prog(); const n=SK.LIVE.me.n||'';
+  $('#cert').innerHTML=`<div class="kicker">CERTIFICATE OF COMPLETION</div><h2 style="font-size:1.8rem;margin:.3em 0">${esc(P.name)} 수료증</h2><p>${esc(P.ko)}</p>
+   <p style="font-size:1.3rem;margin:18px 0"><input id="cn" value="${esc(store.get('certName',n))}" placeholder="이름" style="width:220px;text-align:center;font-size:1.2rem;font-weight:800"> 님은</p>
+   <p>다인에듀 HR 프로그램 「${esc(P.name)}」 과정의 ${CHAPTERS.length}개 챕터 실습에 참여하여 개인 실습 ${pct}%를 완료하였기에 이 증서를 드립니다.</p>
+   <p class="small muted">${new Date().toLocaleDateString('ko-KR')} · 다인원격평생교육직업학원 · 교재 <i>${esc(P.book)}</i> 기반</p>
+   ${pct<60?'<p class="tiny muted">※ 개인 실습 60% 이상 완료 시 수료 기준을 충족합니다.</p>':'<p style="font-size:2rem">🎓</p>'}`;
+  const cn=$('#cn'); cn.onchange=()=>store.set('certName',cn.value); }
+cert();
+$('#exp').onclick=()=>{ const o={}; store.keys().forEach(k=>o[k]=store.get(k)); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'})); a.download=(P.id||'hr')+'_my_note_'+SK.today()+'.json'; a.click(); };
+$('#imp').onchange=e=>{ const f=e.target.files[0]; if(!f) return; f.text().then(t=>{ try{ const o=JSON.parse(t); Object.keys(o).forEach(k=>store.set(k,o[k])); toast('가져왔습니다'); setTimeout(()=>location.reload(),600); }catch(err){ toast('파일을 읽지 못했습니다'); } }); };
+footer();
+</script>
+</body></html>
